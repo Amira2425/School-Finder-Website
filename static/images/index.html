@@ -1,0 +1,254 @@
+<html>
+  <head>
+    <title>Find School Place in London.com</title>
+    <style>
+      h1 {
+        color: #4d1178;
+        font-size: 45px;
+        font-family: georgian;
+        text-align: center;
+      }
+      p {
+        font-size: 20px;
+        font-family: time;
+        text-align: center;
+      }
+      .button {
+        background-color: #e69ee1;
+        border: none;
+        color: white;
+        padding: 15px 35px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 16px;
+        margin: 10px;
+        cursor: pointer;
+      }
+      body {
+        background-color: hsla(120, 60%, 70%, 0.3);
+      }
+      .gallery-container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 20px;
+        padding: 20px;
+      }
+      .gallery {
+        border: 2px solid #83cbe6;
+        width: 300px;
+        transition: border 0.3s;
+        overflow: hidden;
+      }
+      .gallery:hover {
+        border: 3px solid #3789ed;
+      }
+      .gallery img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+      }
+      .desc {
+        background-color: #83cbe6;
+        padding: 10px;
+        text-align: center;
+        font-family: cursive;
+        color: white;
+        border-radius: 8px;
+        margin-top: 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Find School Place in London</h1>
+	
+	<!-- Filter Section for Schools -->
+ <form action="/filter-schools" method="GET" style="text-align: center; margin-bottom: 30px;">
+    <label for="school_type">Select School Type:</label>
+    <select name="school_type" required>
+        <option value="">-- Select --</option>
+        <option value="primary">Primary School</option>
+        <option value="high">High School</option>
+        <option value="academy">Academy</option>
+    </select>
+
+    <label for="year">Select Year:</label>
+    <select name="year" required>
+        <option value="">-- Select --</option>
+        {% for i in range(1, 14) %}
+        <option value="{{ i }}">Year {{ i }}</option>
+        {% endfor %}
+    </select>
+
+    <input type="submit" value="Search Schools" class="button">
+</form>
+
+    
+    <!-- Button to show the school map -->
+    <button class="button" onclick="location.href='/schools-map'">Show Schools Map</button>
+
+		 <!-- Show success message if the form was submitted -->
+    {% if success %}
+    <p style="color: green; text-align: center;">Application submitted successfully!</p>
+    {% endif %}
+    
+    <!-- Rest of your homepage content -->
+    <a href="/application-form">
+        <button class="button">Fill Application Form</button>
+    </a>
+
+    <p>text here</p>
+    <p>.</p>
+    <p></p>
+
+    <div class="gallery-container"> 
+	
+      <div class="gallery">
+        <a target="_blank" href="https://www.stjamesschools.co.uk/">
+          <img src="https://www.stjamesschools.co.uk/wp-content/uploads/2024/08/ASC_1409-scaled-e1723125546979.webp" alt="Roe Green School">
+        </a>
+        <div class="desc">St.James School</div>
+      </div>
+	  
+	   <div class="gallery">
+        <a target="_blank" href="https://greenfieldacademy.org.uk/">
+          <img src="https://www.paulhowell.org.uk/sites/www.paulhowell.org.uk/files/news-gallery/IMG_2077.jpeg" alt="Roe Green School">
+        </a>
+        <div class="desc">Greenfield Academy</div>
+      </div>
+	  
+	   <div class="gallery">
+        <a target="_blank" href="https://www.hampsteadschool.org.uk/">
+          <img src="https://www.hampsteadschool.org.uk/_site/data/files/images/slideshow/1/54E585FF70D8D527923E6B722733383B.jpg" alt="Roe Green School">
+        </a>
+        <div class="desc">Hampstead High</div>
+      </div>
+	  
+	   <div class="gallery">
+        <a target="_blank" href="https://www.marlborough.rbkc.sch.uk/">
+          <img src="https://images-cdn.schooljotter3.com/img/a481bd8d-089e-496e-8ed8-7be96765a2ee/800x800" alt="Roe Green School">
+        </a>
+        <div class="desc">marlborough Primary School</div>
+      </div>
+	  
+	   <div class="gallery">
+        <a target="_blank" href="https://www.eastbarnetschool.com/">
+          <img src="https://www.eastbarnetschool.com/wp-content/uploads/2023/03/EBS-Students-Spiritual-Development-700x450.jpg" alt="East Barnet School">
+        </a>
+        <div class="desc">East Barnet School</div>
+      </div>
+	  
+	   <div class="gallery">
+        <a target="_blank" href="https://www.camdengirls.camden.sch.uk/">
+          <img src="https://www.camdengirls.camden.sch.uk/_site/data/files/images/auto_upload/page/220/1C0106EB2FF0209C6AFCBA38C13A8286.jpg" alt="Roe Green School">
+        </a>
+        <div class="desc">The Camden school</div>
+      </div>
+	  
+	   <div class="gallery">
+        <a target="_blank" href="https://www.duncombeprimary.co.uk/">
+          <img src="https://www.duncombeprimary.co.uk/sites/default/files/media/images/Parent-Activities_0.jpg" alt="Roe Green School">
+        </a>
+        <div class="desc">Duncombe Primary School</div>
+      </div>
+	  
+	   <div class="gallery">
+        <a target="_blank" href="https://ealingfields.org.uk/">
+          <img src="https://www.tes.com/jobs/_next/image?url=https%3A%2F%2Fl.imgt.es%2Femployer-assets%2Femployers%2F1072578%2Fphotos%2FEalingFields-8342.jpg%3Fprofile%3Dh-320&w=1080&q=75" alt="Roe Green School">
+        </a>
+        <div class="desc">Ealing Fields High School</div>
+      </div>
+	  
+	   <div class="gallery">
+        <a target="_blank" href="https://www.hammersmithacademy.org/">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSUH-UWewwkBnLr3hCibie5045bOhu1FSLGRg&s" alt="Roe Green School">
+        </a>
+        <div class="desc">Hammersmith Academy</div>
+      </div>
+	  
+	  <div class="gallery">
+        <a target="_blank" href="https://www.rgjs.brent.sch.uk/">
+          <img src="https://www.headstogether.org.uk/wp-content/uploads/2018/01/59A3539-e1516798947442.jpg" alt="Roe Green School">
+        </a>
+        <div class="desc">Roe Green Junior School</div>
+      </div>
+
+      <div class="gallery">
+        <a target="_blank" href="https://www.kingsburyhigh.org.uk/">
+          <img src="https://kingsburyhigh.wordpress.com/wp-content/uploads/2021/05/yr9_graduation_060521_p-1590.jpg?w=1024" alt="Kingsbury High School">
+        </a>
+        <div class="desc">Kingsbury High School</div>
+      </div>
+
+      <div class="gallery">
+        <a target="_blank" href="https://www.claremont-high.org.uk/">
+          <img src="https://claremont-high.org.uk/i/photos/Gallery/Home/010.jpg" alt="Claremont High School">
+        </a>
+        <div class="desc">Claremont High School</div>
+      </div>
+
+      <div class="gallery">
+        <a target="_blank" href="https://arkelvinacademy.org/">
+          <img src="https://unimap.wingzero.tw/uniform-gb/eg-greater-london/arkelvinacademy/571_Spelling_Bees.jpg" alt="Ark Elvin Academy">
+        </a>
+        <div class="desc">Ark Elvin Academy</div>
+      </div>
+
+      <div class="gallery">
+        <a target="_blank" href="https://www.etoncollege.com/">
+          <img src="https://www.etoncollege.com/wp-content/uploads/2022/11/221108_eton_148-2000x1333.jpg" alt="Eton College">
+        </a>
+        <div class="desc">Eton College</div>
+      </div>
+
+      <div class="gallery">
+        <a target="_blank" href="https://www.harrowschool.org.uk/">
+          <img src="https://www.harrowappi.jp/wp-content/uploads/2020/08/Senior-forms.jpg" alt="Harrow School">
+        </a>
+        <div class="desc">Harrow School</div>
+      </div>
+
+      <div class="gallery">
+        <a target="_blank" href="https://www.westminster.org.uk/">
+          <img src="https://westminstercity.s3.amazonaws.com/uploads/home_header/2_16_m.png?t=1631606623" alt="Westminster School">
+        </a>
+        <div class="desc">Westminster School</div>
+      </div>
+
+      <div class="gallery">
+        <a target="_blank" href="https://www.stpaulsschool.org.uk/">
+          <img src="https://pbs.twimg.com/media/DrjysVQXgAE01Xp?format=jpg&name=4096x4096" alt="St Paul's School">
+        </a>
+        <div class="desc">St Paul's School</div>
+      </div>
+
+      <div class="gallery">
+        <a target="_blank" href="https://www.kcs.org.uk/">
+          <img src="https://media.tatler.com/photos/6141e402e00e3d8849bfeeae/4:3/w_1560,h_1170,c_limit/KCS-Wimbledon-tatler-28sep16-pr_b.jpg" alt="King's College School">
+        </a>
+        <div class="desc">King's College School</div>
+      </div>
+
+      <div class="gallery">
+        <a target="_blank" href="https://www.cityoflondonschool.org.uk/">
+          <img src="https://kidify.co.uk/storage/school/images/800X450/IMG-20231101-WA1698860775661.jpg" alt="City of London School">
+        </a>
+        <div class="desc">City of London School</div>
+      </div>
+
+      <div class="gallery">
+        <a target="_blank" href="https://www.charterhouse.org.uk/">
+          <img src="https://cdn.prod.website-files.com/621600eeca9f8b35617a43b9/621600eeca9f8b19007a45b0_Charterhouse.jpg" alt="Charterhouse School">
+        </a>
+        <div class="desc">Charterhouse School</div>
+      </div>
+	  
+	  
+     
+    </div>
+	
+
+	
+  </body>
+</html>

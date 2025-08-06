@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea, #764ba2); /* Purple Gradient */
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            background: white;
+            max-width: 500px;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+        .btn { background: #dc3545; color: white; padding: 10px; border: none; cursor: pointer; }
+        .btn:hover { background: #c82333; }
+        .button-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        .delete-btn {
+            background-color: red;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .logout-btn {
+            background-color: black;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .delete-btn:hover { background-color: darkred; }
+        .logout-btn:hover { background-color: #444; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Welcome to Your Dashboard</h2>
+
+        {% if application %}
+            <p><strong>Applicant Name:</strong> {{ application.firstname }} {{ application.lastname }}</p>
+            <p><strong>Application Number:</strong> {{ application.application_id }}</p>
+            <p><strong>Queue Number:</strong> {{ application.queue_number }}</p>
+            <p><strong>Applied School:</strong> {{ application.applied_school_name }}</p>
+            <p><strong>Applied Year:</strong> {{ application.year }}</p>
+            <p><strong>Feedback:</strong> {{ application.feedback_text if application.feedback_text else "No feedback available yet." }}</p>
+
+            <div class="button-container">
+                <!-- DELETE APPLICATION FORM -->
+                <form id="deleteForm" action="/delete-application" method="POST">
+                    <input type="hidden" name="application_id" value="{{ application.application_id }}">
+                    <button type="button" class="delete-btn" onclick="confirmDelete()">Withdraw Application</button>
+                </form>
+
+                <!-- LOGOUT BUTTON -->
+                <a href="{{ url_for('logout') }}"><button class="btn logout-btn">Logout</button></a>
+            </div>
+
+        {% else %}
+            <p>You have no submitted applications.</p>
+            <a href="{{ url_for('application_form_page', guardian_id=request.args.get('guardian_id')) }}">
+                <button class="btn" style="background-color: green;">Apply Now</button>
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- ADD SWEETALERT2 SCRIPT -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        function confirmDelete() {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to recover this application!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#d33",
+                cancelButtonColor: "#3085d6",
+                confirmButtonText: "Yes, delete it!"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById("deleteForm").submit(); // Submit the form
+                }
+            });
+        }
+    </script>
+</body>
+</html>

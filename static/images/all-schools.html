@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Character encoding and viewport settings for responsiveness -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Title of the webpage -->
+    <title>All Schools in London</title>
+    
+    <!-- CSS styles for layout and design -->
+     <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            overflow-x: hidden;
+            background: url('https://img.freepik.com/premium-photo/educational-concept-3d-rendering-pencil-books-blue-wall_387680-218.jpg') no-repeat center center/cover;
+            background-attachment: fixed;
+            height: 100%;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            background-color: #444;
+            padding: 20px 50px;
+            align-items: center;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+            font-size: 15px;
+        }
+
+        .navbar a:hover {
+            text-decoration: underline;
+        }
+
+        .hero {
+            text-align: center;
+            color: white;
+            padding: 130px 20px;
+            background: rgba(0, 0, 0, 0.3); /* Adds a transparent black overlay for readability */
+        }
+
+        .hero h1 {
+            font-size: 45px;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        .map-icon {
+            margin: 20px 0;
+        }
+
+        .map-icon a {
+            display: inline-block;
+            background-color: #e69ee1;
+            color: white;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            line-height: 60px;
+            font-size: 24px;
+            text-decoration: none;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .map-icon a:hover {
+            background-color: #d47ec9;
+        }
+
+        .search-bar {
+            text-align: center;
+			position: relative;
+            width: 300px;
+            margin: 20px auto;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            border: 2px solid #83cbe6;
+            border-radius: 5px;
+        }
+		
+		
+        #suggestionList {
+            list-style-type: none;
+            margin: 0;
+            padding: 0;
+            background: white;
+            color: black;
+            border: 1px solid #ccc;
+            position: absolute;
+            top: 40px;
+            left: 0;
+            width: 100%;
+            max-height: 200px;
+            overflow-y: auto;
+            display: none;
+            z-index: 10;
+            box-sizing: border-box;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-radius: 5px;
+        }
+
+        #suggestionList li {
+            padding: 8px;
+            cursor: pointer;
+        }
+
+        #suggestionList li:hover {
+            background-color: #f0f0f0;
+        }
+
+        .gallery-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .gallery {
+            border: 2px solid #83cbe6;
+            width: 300px;
+            overflow: hidden;
+            border-radius: 5px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            /*display: block;*/ /* Hidden by default for filtering */
+        }
+
+        .gallery img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .desc {
+            text-align: center;
+            padding: 10px;
+            background-color: #5281c1;
+            color: white;
+            font-size: 16px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation Bar Section -->
+    <div class="navbar">
+        <div class="left">
+            <a href="home-page.html" style="font-size: 24px;"><strong>SchoolFinder</strong></a>
+            <a href="home-page.html">HOME</a>
+			<a href="all-schools.html">ALL SCHOOLS</a>
+            <a href="map.html">MAP</a>
+            <a href="primary-schools.html">PRIMARY SCHOOLS</a>
+            <a href="high-schools.html">HIGH SCHOOLS</a>
+            <a href="academy-schools.html">ACADEMY SCHOOLS</a>
+            <a href="application_form.html" target="_blank">APPLICATION FORM</a>
+            <a href="contact_us.html">CONTACT US</a>
+        </div>
+        <div class="right">
+            <a href="#" class="login">LOGIN</a>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <div class="hero">
+        <h1>All Schools in London</h1>
+        <p>✔ Explore top-rated academies in London<br>✔ Find the best fit for your child's future</p>
+        <div class="map-icon">
+            <a href="https://www.google.com/maps" target="_blank">📍</a>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="search-bar">
+            <input type="text" id="searchInput" onkeyup="filterSchools()" placeholder="Search for a school...">
+            <ul id="suggestionList"></ul>
+        </div>
+
+
+    </div>
+
+    <!-- Gallery Section -->
+    
+<div class="gallery-container" id="schoolGallery">
+
+    <div class="gallery">
+        <a href="https://arkelvinacademy.org/" target="_blank">
+            <img src="https://unimap.wingzero.tw/uniform-gb/eg-greater-london/arkelvinacademy/571_Spelling_Bees.jpg" alt="Ark Elvin Academy">
+        </a>
+        <div class="desc">Ark Elvin Academy</div>
+    </div>
+
+    <div class="gallery">
+        <a href="https://ealingfields.org.uk/" target="_blank">
+            <img src="https://www.tes.com/jobs/_next/image?url=https%3A%2F%2Fl.imgt.es%2Femployer-assets%2Femployers%2F1072578%2Fphotos%2FEalingFields-8342.jpg%3Fprofile%3Dh-320&w=1080&q=75" alt="Ealing Fields Academy">
+        </a>
+        <div class="desc">Ealing Fields Academy</div>
+    </div>
+
+    <div class="gallery">
+        <a href="https://burlingtondanes.org/" target="_blank">
+            <img src="https://www.tes.com/jobs/_next/image?url=https%3A%2F%2Fl.imgt.es%2Femployer-assets%2Femployers%2F1004986%2Fphotos%2F_ASC3167.jpg%3Fprofile%3Dh-320&w=1080&q=75" alt="Burlington Danes Academy">
+        </a>
+        <div class="desc">Burlington Danes Academy</div>
+    </div>
+
+    <div class="gallery">
+        <a href="https://www.harriswestminstersixthform.org.uk/" target="_blank">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS416pNFkk8GBoGoXxmqMJM8_nrbLliWZg8hU2NwRj8-18Bk78suUpUYNG6AhWds1NwCq8&usqp=CAU" alt="Harris Westminster Sixth Form">
+        </a>
+        <div class="desc">Harris Westminster Sixth Form</div>
+    </div>
+
+    <div class="gallery">
+        <a href="https://www.oasisacademyhadley.org/" target="_blank">
+            <img src="https://www.oasisacademyhadley.org/uploaded/Hadley/Images/page-headers/Vision-and-Values.jpg" alt="Oasis Academy Hadley">
+        </a>
+        <div class="desc">Oasis Academy Hadley</div>
+    </div>
+
+    <div class="gallery">
+        <a href="https://www.oasisacademyenfield.org/" target="_blank">
+            <img src="https://www.oasisacademyenfield.org/uploaded/Enfield/Academy_Life/Uniform/24-09-12.OA_Enfield.1403.jpg" alt="Oasis Academy Enfield">
+        </a>
+        <div class="desc">Oasis Academy Enfield</div>
+    </div>
+
+    <div class="gallery">
+        <a href="https://www.oasisacademysouthbank.org/" target="_blank">
+            <img src="https://www.oasisacademysouthbank.org/uploaded/South_Bank/Photographs_for_Pages/Sixth_Form_Apply.png" alt="Oasis Academy South Bank">
+        </a>
+        <div class="desc">Oasis Academy South Bank</div>
+    </div>
+
+    <div class="gallery">
+        <a href="https://www.thealegreen.w-berks.sch.uk/" target="_blank">
+            <img src="https://www.thealegreen.w-berks.sch.uk/wp-content/uploads/2024/07/Approved-image-3-for-website-etc-1080x675.jpg" alt="Theale Green Academy">
+        </a>
+        <div class="desc">Theale Green Academy</div>
+    </div>
+
+    <div class="gallery">
+        <a href="https://www.greigcityacademy.co.uk/" target="_blank">
+            <img src="https://greigcityacademy.s3.amazonaws.com/uploads/asset_image/2_1480_e.jpg" alt="Greig City Academy">
+        </a>
+        <div class="desc">Greig City Academy</div>
+    </div>
+
+    <div class="gallery">
+        <a href="https://www.chobhamacademy.org.uk/" target="_blank">
+            <img src="https://www.bywaters.co.uk/wp-content/uploads/2020/02/Chobham-School-Visit.jpeg" alt="Chobham Academy">
+        </a>
+        <div class="desc">Chobham Academy</div>
+    </div>
+
+    <div class="gallery">
+        <a href="https://www.harrispeckham.org.uk/" target="_blank">
+            <img src="https://assets.isu.pub/document-structure/230912211035-d15e4e6013dcf9a87c01179ad3424798/v1/ae012268029969d11261914b40028150.jpeg" alt="Harris Academy Peckham">
+        </a>
+        <div class="desc">Harris Academy Peckham</div>
+    </div>
+
+    <div class="gallery">
+        <a href="https://www.harristottenham.org.uk/" target="_blank">
+            <img src="https://harris-careers.s3.amazonaws.com/uploads/himage/2_66_h.jpg?t=1591716958" alt="Harris Academy Tottenham">
+        </a>
+        <div class="desc">Harris Academy Tottenham</div>
+    </div>
+
+    <div class="gallery">
+        <a href="https://www.kingsburyhigh.org.uk/" target="_blank">
+            <img src="https://kingsburyhigh.wordpress.com/wp-content/uploads/2021/05/yr9_graduation_060521_p-1590.jpg?w=1024" alt="Kingsbury High">
+        </a>
+        <div class="desc">Kingsbury High School</div>
+    </div>
+
+    <div class="gallery">
+        <a href="https://www.claremont-high.org.uk/" target="_blank">
+            <img src="https://claremont-high.org.uk/i/photos/Gallery/Home/010.jpg" alt="Claremont High">
+        </a>
+        <div class="desc">Claremont High School</div>
+    </div>
+
+    <div class="gallery">
+        <a href="https://www.hampsteadschool.org.uk/" target="_blank">
+            <img src="https://www.hampsteadschool.org.uk/_site/data/files/images/slideshow/1/93EA6C63DCAB4241B44888CAC41F8325.jpg" alt="Hampstead High">
+        </a>
+        <div class="desc">Hampstead High School</div>
+    </div>
+
+    <div class="gallery">
+        <a href="https://www.stjamesschools.co.uk/" target="_blank">
+            <img src="https://www.stjamesschools.co.uk/wp-content/uploads/2024/08/ASC_1409-scaled-e1723125546979.webp" alt="St. James School">
+        </a>
+        <div class="desc">St. James School</div>
+    </div>
+
+    <div class="gallery">
+        <a href="https://greenfieldacademy.org.uk/" target="_blank">
+            <img src="https://www.paulhowell.org.uk/sites/www.paulhowell.org.uk/files/news-gallery/IMG_2077.jpeg" alt="Greenfield Academy">
+        </a>
+        <div class="desc">Greenfield Academy</div>
+    </div>
+
+    <div class="gallery">
+        <a href="https://stmarylebone.school/" target="_blank">
+            <img src="https://stmarylebone.school/wp-content/uploads/2021/07/dance1.jpg" alt="St Marylebone">
+        </a>
+        <div class="desc">St Marylebone School</div>
+    </div>
+	
+	<div class="gallery">
+    <a href="https://www.etoncollege.com/" target="_blank">
+        <img src="https://www.etoncollege.com/wp-content/uploads/2022/11/221108_eton_148-2000x1333.jpg" alt="Eton College">
+    </a>
+    <div class="desc">Eton College</div>
+</div>
+
+<div class="gallery">
+    <a href="https://www.kcs.org.uk/" target="_blank">
+        <img src="https://media.tatler.com/photos/6141e402e00e3d8849bfeeae/4:3/w_1560,h_1170,c_limit/KCS-Wimbledon-tatler-28sep16-pr_b.jpg" alt="King's College School">
+    </a>
+    <div class="desc">King's College School</div>
+</div>
+
+<div class="gallery">
+    <a href="https://www.cityoflondonschool.org.uk/" target="_blank">
+        <img src="https://kidify.co.uk/storage/school/images/800X450/IMG-20231101-WA1698860775661.jpg" alt="City of London School">
+    </a>
+    <div class="desc">City of London School</div>
+</div>
+
+<div class="gallery">
+    <a href="https://www.charterhouse.org.uk/" target="_blank">
+        <img src="https://cdn.prod.website-files.com/621600eeca9f8b35617a43b9/621600eeca9f8b19007a45b0_Charterhouse.jpg" alt="Charterhouse School">
+    </a>
+    <div class="desc">Charterhouse School</div>
+</div>
+
+<div class="gallery">
+    <a href="https://www.baconscollege.co.uk/" target="_blank">
+        <img src="https://www.baconscollege.co.uk/Portals/0/adam/Swiper2/a3Jahh-kbESBDSnFeKQmjA/Image/Ofsted%20home%20page%20icon%20music.jpg?w=1400&h=865&quality=75&mode=crop&scale=both" alt="Bacons College">
+    </a>
+    <div class="desc">Bacons College</div>
+</div>
+
+<div class="gallery">
+    <a href="https://www.highgatewoodsecondaryschool.org.uk/" target="_blank">
+        <img src="https://hws.haringey.sch.uk/wp-content/uploads/2019/04/insight-600x400.png" alt="Highgate Wood School">
+    </a>
+    <div class="desc">Highgate Wood School</div>
+</div>
+
+<div class="gallery">
+    <a href="https://www.colvilleprimaryschool.co.uk/" target="_blank">
+        <img src="https://i2-prod.mylondon.news/incoming/article17913884.ece/ALTERNATES/s1200d/0_SS4jpg.jpg" alt="Colville Primary School">
+    </a>
+    <div class="desc">Colville Primary School</div>
+</div>
+
+<div class="gallery">
+    <a href="https://www.johnkeble.com/" target="_blank">
+        <img src="https://www.johnkeble.com/_site/data/files/images/slideshow/7D2D12919A1552F660AB3AF76EB3877D.jpg" alt="John Keble Primary School">
+    </a>
+    <div class="desc">John Keble Primary School</div>
+</div>
+
+<div class="gallery">
+    <a href="https://www.marlboroughprimaryschool.co.uk" target="_blank">
+        <img src="https://www.marlboroughprimary.school/i/Head-1.jpg" alt="Marlborough Primary School">
+    </a>
+    <div class="desc">Marlborough Primary School</div>
+</div>
+
+<div class="gallery">
+    <a href="https://www.harrowschool.org.uk/" target="_blank">
+        <img src="https://www.harrowappi.jp/wp-content/uploads/2020/08/Senior-forms.jpg" alt="Harrow School">
+    </a>
+    <div class="desc">Harrow School</div>
+</div>
+
+<div class="gallery">
+    <a href="https://www.westminster.org.uk/" target="_blank">
+        <img src="https://westminstercity.s3.amazonaws.com/uploads/home_header/2_16_m.png?t=1631606623" alt="Westminster School">
+    </a>
+    <div class="desc">Westminster School</div>
+</div>
+
+<div class="gallery">
+    <a href="https://www.stpaulsschool.org.uk/" target="_blank">
+        <img src="https://pbs.twimg.com/media/DrjysVQXgAE01Xp?format=jpg&name=4096x4096" alt="St Paul's School">
+    </a>
+    <div class="desc">St Paul's School</div>
+</div>
+
+
+<div class="gallery">
+    <a href="https://www.westminsteracademy.org.uk/" target="_blank">
+        <img src="https://www.westminsteracademy.net/files/images/img_1690smiles.jpg" alt="Westminster Academy">
+    </a>
+    <div class="desc">Westminster Academy</div>
+</div>
+
+<div class="gallery">
+    <a href="https://www.mulberryschoolforgirls.org/" target="_blank">
+        <img src="https://www.mulberryschoolforgirls.org/wp-content/uploads/2021/05/A86A2634.jpg" alt="Mulberry School for Girls">
+    </a>
+    <div class="desc">Mulberry School for Girls</div>
+</div>
+
+</div>
+
+
+
+	
+    <script>
+		
+	    // Sort gallery items alphabetically by the school name in the description
+    function sortGallery() {
+        const galleryContainer = document.getElementById('schoolGallery');
+        const galleries = Array.from(galleryContainer.getElementsByClassName('gallery'));
+
+        // Sort the array of gallery items
+        galleries.sort((a, b) => {
+            const nameA = a.querySelector('.desc').textContent.toUpperCase();
+            const nameB = b.querySelector('.desc').textContent.toUpperCase();
+            return nameA.localeCompare(nameB);
+        });
+
+        // Reattach the sorted gallery items to the container
+        galleries.forEach((gallery) => galleryContainer.appendChild(gallery));
+    }
+
+    // Call the sort function on page load
+    window.onload = sortGallery;
+	
+	
+    function filterSchools() {
+        const input = document.getElementById('searchInput').value.toUpperCase();
+        const galleryContainer = document.getElementById('schoolGallery');
+        const galleries = galleryContainer.getElementsByClassName('gallery');
+        const suggestionList = document.getElementById('suggestionList');
+
+        // Clear the suggestion list
+        suggestionList.innerHTML = '';
+        suggestionList.style.display = 'none';
+
+        // Array to hold matching school names
+        const matches = [];
+
+        // Loop through gallery items
+        for (let i = 0; i < galleries.length; i++) {
+            const desc = galleries[i].getElementsByClassName('desc')[0].textContent || '';
+            if (desc.toUpperCase().indexOf(input) > -1) {
+                galleries[i].style.display = 'block';
+                matches.push(desc);
+            } else {
+                galleries[i].style.display = 'none';
+            }
+        }
+
+        // Show suggestions
+        if (input.length > 0 && matches.length > 0) {
+            matches.forEach((match) => {
+                const listItem = document.createElement('li');
+                listItem.textContent = match;
+                listItem.style.padding = '8px';
+                listItem.style.cursor = 'pointer';
+
+                // Add click event to select a school name
+                listItem.onclick = () => {
+                    document.getElementById('searchInput').value = match;
+                    suggestionList.innerHTML = '';
+                    filterSchools(); // Re-run the filter
+                };
+
+                suggestionList.appendChild(listItem);
+            });
+            suggestionList.style.display = 'block';
+        }
+    }
+    </script>
+</body>
+</html>
+

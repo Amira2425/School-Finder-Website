@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Processing</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f8f9fa;
+        }
+        .container {
+            text-align: center;
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        h2 {
+            color: #28a745;
+        }
+        .spinner {
+            margin: 20px auto;
+            border: 8px solid #f3f3f3;
+            border-top: 8px solid #28a745;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Application Processing</h2>
+        <p>Thank you for applying! Your application is being processed. We will notify you shortly.</p>
+        <p>Your application number is: <strong>{{ application_id }}</strong></p>
+        <p>Your queue number is: <strong>{{ queue_number }}</strong></p>
+	   <div class="spinner"></div>
+    </div>
+
+    <!-- JavaScript to redirect after 3 seconds -->
+    <script>
+        setTimeout(() => {
+            window.location.href = "/guardian-dashboard?guardian_id={{ guardian_id }}";
+        }, 3000);
+    </script>
+
+</body>
+</html>

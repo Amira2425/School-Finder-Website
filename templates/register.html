@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guardian Registration</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            padding: 20px;
+        }
+        .container {
+            width: 90%;
+            max-width: 600px;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        h2 { text-align: center; margin-bottom: 15px; font-weight: 600; color: #333; }
+        label { font-size: 14px; font-weight: bold; margin-top: 8px; display: block; color: #555; }
+        input { width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; }
+        .button-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+        button {
+            width: 48%;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .add-child { background-color: #007BFF; color: white; }
+        .add-child:hover { background-color: #0056b3; }
+        .remove-child { background-color: #FF4136; color: white; }
+        .remove-child:hover { background-color: #c82333; }
+        .submit-btn {
+            width: 100%;
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: 0.3s;
+        }
+        .submit-btn:hover { background-color: #45a049; }
+        .login-link { text-align: center; margin-top: 12px; font-size: 14px; }
+        .login-link a { text-decoration: none; color: #007BFF; font-weight: bold; }
+        .login-link a:hover { text-decoration: underline; }
+        .child-section {
+            border-top: 2px solid #ddd;
+            margin-top: 15px;
+            padding-top: 10px;
+            position: relative;
+        }
+        .delete-btn {
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            background: red;
+            color: white;
+            border: none;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+        }
+    </style>
+    <script>
+
+function addChild() {
+        let childCount = document.querySelectorAll('.child-section').length;
+        if (childCount >= 3) {
+            alert("You can only add up to 3 children.");
+            return;
+        }
+
+        let childContainer = document.getElementById('children-container');
+        let childIndex = childCount + 1;
+
+        let newChild = document.createElement("div");
+        newChild.classList.add("child-section");
+        newChild.innerHTML = `
+            <h3>Child ${childIndex} Information</h3>
+            <button type="button" class="delete-btn" onclick="removeChild(this)">X</button>
+            <label>First Name:</label>
+            <input type="text" name="child_firstname[]" class="child-firstname">
+            <label>Last Name:</label>
+            <input type="text" name="child_lastname[]" class="child-lastname">
+            <label>Date of Birth:</label>
+            <input type="date" name="birth_date[]" class="child-birthdate">
+        `;
+
+        childContainer.appendChild(newChild);
+    }
+
+    function removeChild(button) {
+        let childSection = button.parentElement;
+
+        // Remove child section from the DOM
+        childSection.remove();
+
+        // Update child numbering
+        updateChildHeaders();
+    }
+
+    function updateChildHeaders() {
+        let children = document.querySelectorAll('.child-section h3');
+        children.forEach((child, index) => {
+            child.textContent = `Child ${index + 1} Information`;
+        });
+    }
+
+    document.querySelector("form").addEventListener("submit", function (event) {
+    let children = document.querySelectorAll('.child-section');
+    let validChildren = 0;
+
+    children.forEach(child => {
+        let firstName = child.querySelector(".child-firstname").value.trim();
+        let lastName = child.querySelector(".child-lastname").value.trim();
+        let birthDate = child.querySelector(".child-birthdate").value.trim();
+
+        if (firstName && lastName && birthDate) {
+            validChildren++; // Count valid children
+        } else {
+            // Remove fields from submission to avoid null errors
+            child.querySelector(".child-firstname").removeAttribute("name");
+            child.querySelector(".child-lastname").removeAttribute("name");
+            child.querySelector(".child-birthdate").removeAttribute("name");
+        }
+    });
+
+    if (validChildren === 0) {
+        alert("At least one child must have complete information.");
+        event.preventDefault();  // Stop submission
+    }
+});
+        
+        document.getElementById("password").addEventListener("input", function() {
+            const password = this.value;
+            const passwordError = document.getElementById("passwordError");
+            
+            // Password validation rules
+            const hasNumber = /\d/.test(password);
+            const hasLetter = /[a-zA-Z]/.test(password);
+            const isValidLength = password.length >= 4;
+        
+            if (!isValidLength) {
+                passwordError.textContent = "Password must be at least 4 characters long.";
+            } else if (!hasLetter) {
+                passwordError.textContent = "Password must include at least one letter.";
+            } else if (!hasNumber) {
+                passwordError.textContent = "Password must include at least one number.";
+            } else {
+                passwordError.textContent = ""; // Clear error if valid
+            }
+        });
+        
+    </script>
+</head>
+<body>
+    <div class="container">
+        <h2>Guardian Registration</h2>
+        <form action="/register" method="POST">
+            <label for="guardian_firstname">Guardian First Name:</label>
+            <input type="text" id="guardian_firstname" name="guardian_firstname" required>
+
+            <label for="guardian_lastname">Guardian Last Name:</label>
+            <input type="text" id="guardian_lastname" name="guardian_lastname" required>
+
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" required>
+
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" required
+            pattern="(?=.*\d)(?=.*[a-zA-Z]).{4,}"
+            title="Password must be at least 4 characters long and include at least one letter and one number.">
+            <span id="passwordError" style="color: red; font-size: 12px;"></span>
+
+
+            <label for="phone">Phone Number:</label>
+            <input type="text" id="phone" name="phone" required>
+
+            <label for="address">Address:</label>
+            <input type="text" id="address" name="address" required>
+
+            <div id="children-container">
+                <div class="child-section">
+                    <h3>Child 1 Information</h3> <!-- No delete button here -->
+                    <label>First Name:</label>
+                    <input type="text" name="child_firstname[]" required>
+                    <label>Last Name:</label>
+                    <input type="text" name="child_lastname[]" required>
+                    <label>Date of Birth:</label>
+                    <input type="date" name="birth_date[]" required>
+                </div>
+            </div>
+            
+
+            <div class="button-container">
+                <button type="button" class="add-child" onclick="addChild()">+ Add Another Child</button>
+            </div>
+
+            <button type="submit" class="submit-btn">Register</button>
+        </form>
+        <div class="login-link">
+            Already have an account? <a href="/login">Login</a>
+        </div>
+    </div>
+
+ 
+        
+</body>
+</html>

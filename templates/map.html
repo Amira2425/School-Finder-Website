@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced School Map</title>
+    <style>
+/* Ensure map takes full height minus form */
+#map {
+    width: 100%;
+    height: calc(100vh - 100px); /* Adjusting for form height */
+}
+
+body, html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+}
+
+/* Ensure Search Bar and Labels are in One Line */
+.search-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: nowrap; /* Prevent wrapping */
+    margin-bottom: 10px;
+}
+
+/* Standardized label styles */
+.search-container label {
+    font-size: 14px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+/* Standardized input field styles */
+.search-container input {
+    width: 150px; /* Consistent width */
+    padding: 6px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    text-align: center;
+}
+
+/* Buttons - same size */
+.search-container button {
+    padding: 8px 10px;
+    font-size: 14px;
+    background-color: #007BFF;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.search-container button:hover {
+    background-color: #0056b3;
+}
+
+/* Ensures School Search is Aligned */
+.school-search-container {
+    display: flex;
+    align-items: center;
+    gap: 20px; /* Space between search box and button */
+    justify-content: center;
+}
+
+/* Wrapper to Control School Search */
+.search-box-wrapper {
+    position: relative;
+    width: 200px; /* Ensure same width */
+}
+
+/* School search input styling */
+#school-search {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+/* Search button styling */
+.school-search-container button {
+    padding: 8px 10px;
+    font-size: 14px;
+    background-color: #007BFF;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.school-search-container button:hover {
+    background-color: #0056b3;
+}
+
+/* Suggestion List - Positioned Below Search Box */
+#suggestionList {
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+    background: white;
+    border: 1px solid #ccc;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    max-height: 200px;
+    overflow-y: auto;
+    display: none;
+    z-index: 1000;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border-radius: 4px;
+}
+
+/* Style individual suggestions */
+#suggestionList li {
+    padding: 8px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+#suggestionList li:hover {
+    background-color: #f0f0f0;
+}
+
+    </style>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+</head>
+<body>
+
+    <!-- Search and Filter Form -->
+    <form id="searchForm">
+        <div class="search-container">
+            <!-- Postcode Filter -->
+            <div>
+                <label for="postcode">Search by Postcode:</label>
+                <input type="text" id="postcode" placeholder="Enter postcode" required />
+            </div>
+        
+            <!-- Distance Filter -->
+            <div>
+                <label for="distance">Filter by Distance (miles):</label>
+                <input type="number" id="distance" placeholder="Enter max distance" required />
+            </div>
+        
+            <button type="submit">Apply Filters</button>
+        
+            <!-- School Search -->
+            <div class="school-search-container">
+                <label for="school-search">Search School Name:</label>
+                <div class="search-box-wrapper">
+                    <input type="text" id="school-search" placeholder="Enter school name" onkeyup="showSuggestions()" autocomplete="off">
+                    <ul id="suggestionList"></ul>
+                </div>
+                <button onclick="searchSchool()">Find</button>
+            </div>
+        
+            <!-- Year Filter (New Section) -->
+            <div class="year-filter">
+                <label for="yearFilter">Filter by Year:</label>
+                <select id="yearFilter" onchange="filterSchoolsByYear()">
+                    <option value="">Select Year</option>
+                    <option value="reception">Reception</option>
+                    <option value="1">Year 1</option>
+                    <option value="2">Year 2</option>
+                    <option value="3">Year 3</option>
+                    <option value="4">Year 4</option>
+                    <option value="5">Year 5</option>
+                    <option value="6">Year 6</option>
+                    <option value="7">Year 7</option>
+                    <option value="8">Year 8</option>
+                    <option value="9">Year 9</option>
+                    <option value="10">Year 10</option>
+                    <option value="11">Year 11</option>
+                    <option value="12">Year 12</option>
+                    <option value="13">Year 13</option>
+                </select>
+            </div>
+        </div>
+        
+    </form>
+    
+
+    <!-- Map Container -->
+    <div id="map"></div>
+
+<script>
+
+let map;
+let markerGroup;
+let searchCircle;  // Variable to store the search area circle
+
+// Initialize the map
+function initializeMap() {
+    map = L.map('map').setView([51.509865, -0.118092], 10); // Center on London
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+    }).addTo(map);
+
+    markerGroup = L.layerGroup().addTo(map);
+
+    fetchAllSchools();
+	fetchAllAmenities();  // Fetch and display amenities
+}
+
+function fetchAllSchools() {
+    fetch('/schools-data')
+        .then((response) => response.json())
+        .then((data) => updateMap(data.schools))
+        .catch((error) => console.error('Error fetching schools:', error));
+}
+
+function updateMap(schools) {
+    markerGroup.clearLayers();
+
+    schools.forEach((school) => {
+        const marker = L.marker([school.latitude, school.longitude])
+            .bindPopup(`
+                <strong>${school.name}</strong><br>
+                Borough: ${school.borough}<br>
+                Phone: ${school.phone}<br>
+                Rating: ${school.rating} / 5<br>
+                <a href="#" onclick="fetchVacancies(${school.id}, this)">Check Vacancies</a>
+                <div id="vacancies-${school.id}" style="margin-top: 10px;"></div>
+            `);
+
+        markerGroup.addLayer(marker);
+    });
+
+    if (markerGroup.getBounds().isValid()) {
+        map.fitBounds(markerGroup.getBounds());
+    }
+}
+
+function fetchVacancies(schoolId) {
+    fetch(`/fetch-vacancies/${schoolId}?timestamp=${new Date().getTime()}`)
+        .then((response) => response.json())
+        .then((data) => {
+            if (data.error) {
+                alert(`Error: ${data.error}`);
+            } else {
+                let popupContent = `<h4>${data.school_name}</h4><ul style="list-style-type: none; padding: 0;">`;
+
+                // Filter year-related keys and sort correctly
+                const yearPlaces = Object.entries(data)
+                    .filter(([key, _]) => key.toLowerCase().includes("places"))
+                    .sort(([a], [b]) => {
+                        const numA = parseInt(a.match(/\d+/)?.[0] || 0);
+                        const numB = parseInt(b.match(/\d+/)?.[0] || 0);
+                        return numA - numB;
+                    });
+
+                // Display formatted vacancy data
+                yearPlaces.forEach(([key, value]) => {
+                    const formattedKey = key.replace('_places', '').replace('_', ' ').toUpperCase();
+                    const color = value === 0 ? 'red' : 'green';
+                    popupContent += `<li><strong>${formattedKey}:</strong> <span style="color: ${color}">${value} places</span></li>`;
+                });
+
+                popupContent += "</ul>";
+
+                L.popup()
+                    .setLatLng(map.getCenter()) // Center the popup
+                    .setContent(popupContent)  // Display formatted content
+                    .openOn(map);
+            }
+        })
+        .catch((error) => console.error('Error fetching vacancies:', error));
+}
+
+function filterSchoolsByYear() {
+    const selectedYear = document.getElementById("yearFilter").value;
+
+    fetch('/get-schools-list')
+        .then(response => response.json())
+        .then(data => {
+            const filteredSchools = data.schools.filter(school => 
+                school[`year_${selectedYear}_places`] > 0 || 
+                (selectedYear === 'reception' && school["reception_places"] > 0)
+            );
+
+            updateMap(filteredSchools);
+        })
+        .catch(error => console.error('Error fetching schools:', error));
+}
+
+
+// Helper function to convert miles to meters
+function milesToMeters(miles) {
+    return miles * 1609.34;  // 1 mile = 1609.34 meters
+}
+
+// Helper function to calculate distance (Haversine formula)
+function calculateDistance(lat1, lon1, lat2, lon2) {
+    const R = 3958.8; // Radius of Earth in miles
+    const toRadians = (deg) => (deg * Math.PI) / 180;
+
+    const dLat = toRadians(lat2 - lat1);
+    const dLon = toRadians(lon2 - lon1);
+
+    const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) * Math.sin(dLon / 2) ** 2;
+
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+    return R * c; // Distance in miles
+}
+
+// Apply filters for schools
+function applyFilters() {
+    const postcode = document.getElementById('postcode').value;
+    const maxDistance = parseFloat(document.getElementById('distance').value);
+
+    if (!postcode || isNaN(maxDistance)) {
+        alert('Please enter a valid postcode and distance.');
+        return;
+    }
+
+    // Geocode postcode using Nominatim
+    fetch(`https://nominatim.openstreetmap.org/search?q=${postcode}&format=json&addressdetails=1`)
+        .then(response => response.json())
+        .then(data => {
+            if (!data || data.length === 0) {
+                alert('Invalid postcode. Please try again.');
+                return;
+            }
+
+            const userLat = parseFloat(data[0].lat);
+            const userLon = parseFloat(data[0].lon);
+
+            // Clear any existing search circle
+            if (searchCircle) {
+                map.removeLayer(searchCircle);
+            }
+
+            // Draw a circle with the specified radius
+            searchCircle = L.circle([userLat, userLon], {
+                radius: milesToMeters(maxDistance),
+                color: 'blue',
+                fillColor: '#cce5ff',
+                fillOpacity: 0.4,
+                weight: 2
+            }).addTo(map);
+
+            // Center map on the user's location
+            map.setView([userLat, userLon], 12);
+			
+			
+            // Filter schools based on distance
+            markerGroup.eachLayer((layer) => {
+                const lat = layer.getLatLng().lat;
+                const lon = layer.getLatLng().lng;
+                const distance = calculateDistance(userLat, userLon, lat, lon);
+
+                if (distance <= maxDistance) {
+                    layer.addTo(map);
+                } else {
+                    map.removeLayer(layer);
+                }
+            });
+
+            // Center map on the user's location
+            //map.setView([userLat, userLon], 12);
+        })
+        .catch(error => console.error('Error geocoding postcode:', error));
+}
+
+
+// Custom icons for each amenity category
+const icons = {
+    supermarket: L.icon({
+        iconUrl: '/static/images/supermarket.jpg',  // Change with the appropriate image URLs
+        iconSize: [30, 30],
+        iconAnchor: [12, 24],
+    }),
+    restaurant: L.icon({
+        iconUrl: 'https://cdn-icons-png.flaticon.com/512/2921/2921822.png',
+        iconSize: [25, 25],
+        iconAnchor: [12, 24],
+    }),
+    pharmacy: L.icon({
+        iconUrl: '/static/images/pharmacy.png',
+        iconSize: [25, 25],
+        iconAnchor: [12, 24],
+    }),
+    cinema: L.icon({
+        iconUrl: '/static/images/cinema.png',
+        iconSize: [25, 25],
+        iconAnchor: [12, 24],
+    }),
+    gp: L.icon({
+        iconUrl: '/static/images/GP.png',
+        iconSize: [25, 25],
+        iconAnchor: [12, 24],
+    }),
+    hospital: L.icon({
+        iconUrl: '/static/images/hospital.png',
+        iconSize: [25, 25],
+        iconAnchor: [12, 24],
+    }),
+    underground_station: L.icon({
+        iconUrl: '/static/images/subway.png',
+        iconSize: [25, 25],
+        iconAnchor: [12, 24],
+    }),
+    bus_station: L.icon({
+        iconUrl: '/static/images/bus-stop.png',
+        iconSize: [25, 25],
+        iconAnchor: [12, 24],
+    }),
+};
+
+function initializeMap() {
+    map = L.map('map').setView([51.509865, -0.118092], 10); // Center on London
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+    }).addTo(map);
+
+    markerGroup = L.layerGroup().addTo(map);
+
+    fetchAllSchools();
+    fetchAllAmenities();  // Fetch and display amenities
+}
+
+function fetchAllAmenities() {
+    fetch('/amenities-data')
+        .then((response) => response.json())
+        .then((data) => {
+            data.forEach((amenity) => {
+                const { amenity_name, amenity_type, latitude, longitude } = amenity;
+                const marker = L.marker([latitude, longitude], { icon: icons[amenity_type] })
+                    .bindPopup(`<strong>${amenity_name}</strong><br>Type: ${amenity_type}`);
+                markerGroup.addLayer(marker);
+            });
+        })
+        .catch((error) => console.error('Error fetching amenities:', error));
+}
+
+function suggestSchools() {
+    let input = document.getElementById('schoolSearch').value.toLowerCase();
+    let suggestionList = document.getElementById('suggestionList');
+    suggestionList.innerHTML = '';
+    suggestionList.style.display = 'none';
+
+    fetch('/get-schools')
+        .then(response => response.json())
+        .then(schools => {
+            let matches = schools.filter(s => s.name.toLowerCase().includes(input));
+            if (matches.length > 0) {
+                matches.forEach(school => {
+                    let listItem = document.createElement('li');
+                    listItem.textContent = school.name;
+                    listItem.onclick = () => {
+                        document.getElementById('schoolSearch').value = school.name;
+                        suggestionList.style.display = 'none';
+                    };
+                    suggestionList.appendChild(listItem);
+                });
+                suggestionList.style.display = 'block';
+            }
+        });
+}
+
+
+// Attach event listener to the form
+document.getElementById('searchForm').addEventListener('submit', (e) => {
+    e.preventDefault(); // Prevent default form submission
+    applyFilters();
+});
+
+// Initialize the map on page load
+document.addEventListener('DOMContentLoaded', initializeMap);
+</script>
+
+<script>
+    let allSchools = [];
+    
+    // Fetch school names from the backend
+    fetch('/get-schools')
+        .then(response => response.json())
+        .then(data => {
+            allSchools = data.map(school => school.name);
+        })
+        .catch(error => console.error('Error fetching school names:', error));
+    
+    // Function to show school suggestions
+    function showSuggestions() {
+        let input = document.getElementById('school-search').value.toLowerCase();
+        let suggestionList = document.getElementById('suggestionList');
+        suggestionList.innerHTML = '';
+    
+        if (input.length === 0) {
+            suggestionList.style.display = 'none';
+            return;
+        }
+    
+        let matches = allSchools.filter(name => name.toLowerCase().includes(input));
+        
+        if (matches.length === 0) {
+            suggestionList.style.display = 'none';
+            return;
+        }
+    
+        matches.forEach(school => {
+            let listItem = document.createElement('li');
+            listItem.textContent = school;
+    
+            // Clicking a suggestion fills the input field
+            listItem.onclick = function() {
+                document.getElementById('school-search').value = school;
+                suggestionList.style.display = 'none';
+                searchSchool(); // Auto-search on selection
+            };
+    
+            suggestionList.appendChild(listItem);
+        });
+    
+        suggestionList.style.display = 'block';
+    }
+    
+    // Search function to locate the school on the map
+    function searchSchool() {
+        let schoolName = document.getElementById('school-search').value.toLowerCase();
+        let found = false;
+    
+        markerGroup.eachLayer((layer) => {
+            let schoolTitle = layer.getPopup().getContent().split('<br>')[0].toLowerCase();
+            if (schoolTitle.includes(schoolName)) {
+                found = true;
+                map.setView(layer.getLatLng(), 15);
+                layer.openPopup();
+            }
+        });
+    
+        if (!found) {
+            alert('School not found.');
+        }
+    }
+    </script>
+    
+
+</body>
+</html>

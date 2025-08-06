@@ -1,0 +1,388 @@
+      <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Form</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Roboto', sans-serif;
+            background: url('https://t4.ftcdn.net/jpg/02/14/31/63/360_F_214316329_vX8WM2z1DLYfzcyRxqOenc9SJV7gXOyJ.jpg') no-repeat center center/cover;
+            background-attachment: fixed;
+			height: 100%;
+            
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.7); /* Slightly opaque white */
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #333;
+        }
+
+        .header p {
+            font-size: 16px;
+            color: #666;
+        }
+
+        form label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            display: block;
+            margin: 10px 0 5px;
+        }
+
+        form input[type="text"], 
+        form input[type="email"], 
+        form input[type="password"], 
+        form input[type="date"], 
+        form textarea {
+            width: 100%;
+            padding: 10px;
+            font-size: 14px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+        }
+
+        form textarea {
+            resize: vertical;
+        }
+
+        form input[type="radio"] {
+            margin-right: 5px;
+        }
+
+        form .radio-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        form .radio-group label {
+            margin-right: 15px;
+        }
+
+        form input[type="submit"] {
+            width: 100%;
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #fff;
+            background-color: #4CAF50;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        form input[type="submit"]:hover {
+            background-color: #45a049;
+        }
+
+        .section-title {
+            margin: 20px 0 10px;
+            font-size: 18px;
+            color: #4CAF50;
+            font-weight: 700;
+        }
+
+        .error {
+            border-color: red;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #availabilityMessage {
+        display: none; 
+        margin-top: 5px;
+        font-size: 14px;
+        color: red;
+          }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Application Form</h1>
+            <p>Fill out the form below to apply for a school place.</p>
+        </div>
+		
+        <form id="applicationForm" action="/submit-application" method="post" target="_blank">
+            <!-- Personal Information Section -->
+            <label for="fname">First Name *</label>
+            <input type="text" id="fname" name="firstname" value="{{ child['firstname'] if child else '' }}" readonly>
+
+            <label for="lname">Last Name *</label>
+            <input type="text" id="lname" name="lastname" value="{{ child['lastname'] if child else '' }}" readonly>
+
+            <label for="email">E-Mail *</label>
+            <input type="email" id="email" name="email" value="{{ child['email'] if child else '' }}" readonly>
+
+            <label for="psw">Password *</label>
+            <input type="password" id="psw" name="psw" value="{{ child['password'] if child else '' }}" readonly>
+
+            <label for="bday">Date of Birth *</label>
+            <input type="date" id="bday" name="birth_day" value="{{ child['birth_date'] if child else '' }}" readonly>
+
+            <input type="hidden" name="child_id" value="{{ child.child_id }}">
+
+            <label for="country">Country *</label>
+            <input type="text" id="country" name="country" placeholder="Enter your country">
+
+            <label for="city">City *</label>
+            <input type="text" id="city" name="city" placeholder="Enter your city">
+
+            <!-- Inside your form after student details -->
+            <label for="school">Select School *</label>
+            <select id="school" name="school" onchange="fetchYearsForSchool()" required>
+            <!-- Options will be filled dynamically from the backend -->
+            </select>
+
+            <label for="year">Select Year *</label>
+            <select id="year" name="year" onchange="checkYearAvailability()" required>
+            <!-- Options will be filled dynamically based on selected school -->
+            </select>
+
+            <div id="availabilityMessage" style="color: red; font-weight: bold;"></div>
+
+            <!-- Questionnaire Section -->
+            <div class="section-title">Additional Information</div>
+            <label>1)Do you live in Brent Borough?</label>
+            <div class="radio-group">
+                <input type="radio" id="brent_yes" name="brent_borough" value="yes">
+                <label for="brent_yes">Yes</label>
+                <input type="radio" id="brent_no" name="brent_borough" value="no">
+                <label for="brent_no">No</label>
+            </div>
+
+            <label>2)Does your child have a sibling attending our school?</label>
+            <div class="radio-group">
+                <input type="radio" id="sibling_yes" name="sibling_attendance" value="yes" onclick="showSiblingInput()">
+                <label for="sibling_yes">Yes</label>
+                <input type="radio" id="sibling_no" name="sibling_attendance" value="no" onclick="hideSiblingInput()">
+                <label for="sibling_no">No</label>
+            </div>
+            <div id="siblingDetails" class="hidden">
+                <label for="siblingName">If yes, please specify the sibling's name:</label>
+                <input type="text" id="siblingName" name="sibling_name" placeholder="Enter sibling's name...">
+            </div>
+
+            <label>3)Is the student currently enrolled in another school?</label>
+            <div class="radio-group">
+                <input type="radio" id="enrolled_yes" name="current_enrollment" value="yes" onclick="showSchoolInput()">
+                <label for="enrolled_yes">Yes</label>
+                <input type="radio" id="enrolled_no" name="current_enrollment" value="no" onclick="hideSchoolInput()">
+                <label for="enrolled_no">No</label>
+            </div>
+            <div id="schoolNameDiv" class="hidden">
+                <label for="currentSchoolName">If yes, please specify the school name:</label>
+                <input type="text" id="currentSchoolName" name="current_school_name" placeholder="Enter school name...">
+            </div>
+			
+			<label>4)Do both parents work, or just one parent?</label>
+            <div class="radio-group">
+                <input type="radio" id="both_parents" name="parents_work" value="both" required>
+                <label for="both_parents">Both parents work</label>
+                <input type="radio" id="one_parent" name="parents_work" value="one" required>
+                <label for="one_parent">Just one parent works</label>
+                <input type="radio" id="unemployed" name="parents_work" value="none" required>
+                <label for="unemployed">Both are unemployed</label>
+            </div>
+
+            <label>5)Does the student have a disability?</label>
+            <div class="radio-group">
+                <input type="radio" id="disability_yes" name="student_disability" value="yes">
+                <label for="disability_yes">Yes</label>
+                <input type="radio" id="disability_no" name="student_disability" value="no">
+                <label for="disability_no">No</label>
+            </div>
+
+                <!-- ✅ Hidden input field for Guardian ID -->
+               <input type="hidden" name="guardian_id" value="{{ guardian_id }}">
+
+            <label for="comments">Comments</label>
+            <textarea id="comments" name="comments" rows="4" placeholder="Enter any additional comments here..."></textarea>
+
+            <!-- Submit Button -->
+            <input type="submit" id="submitBtn" value="Submit Application">
+        </form>
+    </div>
+
+    <script>
+	// Fetch list of schools and populate the dropdown
+window.onload = function fetchSchools() {
+    fetch('/get-schools')
+        .then(response => response.json())
+        .then(data => {
+            const schoolSelect = document.getElementById('school');
+            data.forEach(school => {
+                const option = document.createElement('option');
+                option.value = school.id;
+                option.textContent = school.name;
+                schoolSelect.appendChild(option);
+            });
+        })
+        .catch(error => console.error('Error fetching schools:', error));
+};
+
+// Fetch available years for the selected school
+function fetchYearsForSchool() {
+    const schoolId = document.getElementById('school').value;
+    fetch(`/get-years/${schoolId}`)
+        .then(response => response.json())
+        .then(data => {
+            const yearSelect = document.getElementById('year');
+            yearSelect.innerHTML = '';  // Clear previous options
+            
+            // Default placeholder option
+            const defaultOption = document.createElement('option');
+            defaultOption.value = "";
+            defaultOption.textContent = "Select year";
+            defaultOption.disabled = true;
+            defaultOption.selected = true;
+            yearSelect.appendChild(defaultOption);
+
+            // Populate years
+            data.years.forEach(year => {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                yearSelect.appendChild(option);
+            });
+        })
+        .catch(error => console.error('Error fetching years:', error));
+}
+
+
+// Check availability for the selected year
+function checkYearAvailability() {
+    const schoolId = document.getElementById('school').value;
+    const year = document.getElementById('year').value;
+    const yearField = document.getElementById('year'); // Select year dropdown
+    const messageDiv = document.getElementById('availabilityMessage');
+
+    fetch(`/check-availability/${schoolId}/${year}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.full) {
+                messageDiv.textContent = `Sorry, there are no available places for ${year}. Please select another year or school.`;
+                messageDiv.style.color = "red";
+                messageDiv.style.fontWeight = "bold";
+                messageDiv.style.display = "block";
+
+                // Apply tooltip-like effect
+                yearField.setCustomValidity("No available places for this year.");
+                yearField.reportValidity();
+
+                // Disable submit button
+                document.getElementById('submitBtn').disabled = true;
+            } else {
+                messageDiv.textContent = `Year ${year} has ${data.remaining_places} places left.`;
+                messageDiv.style.color = "green";
+                messageDiv.style.fontWeight = "bold";
+                messageDiv.style.display = "block";
+
+                // Clear tooltip and enable submit button
+                yearField.setCustomValidity("");
+                document.getElementById('submitBtn').disabled = false;
+            }
+        })
+        .catch(error => console.error('Error checking availability:', error));
+}
+
+
+
+        const form = document.getElementById('applicationForm');
+
+        form.addEventListener('submit', (event) => {
+            const inputs = form.querySelectorAll('input[required], textarea[required]');
+            let isValid = true;
+
+            inputs.forEach((input) => {
+                if (!input.value.trim()) {
+                    input.classList.add('error');
+                    isValid = false;
+                } else {
+                    input.classList.remove('error');
+                }
+            });
+
+            if (!isValid) {
+                event.preventDefault();
+                alert('Please fill out all required fields.');
+            }
+        });
+
+ function showSiblingInput() {
+            document.getElementById('siblingDetails').classList.remove('hidden');
+        }
+
+  function hideSiblingInput() {
+            document.getElementById('siblingDetails').classList.add('hidden');
+        }
+
+  function showSchoolInput() {
+            document.getElementById('schoolNameDiv').classList.remove('hidden');
+        }
+
+  function hideSchoolInput() {
+            document.getElementById('schoolNameDiv').classList.add('hidden');
+        }
+  document.getElementById("applicationForm").addEventListener("submit", function(event) {
+    const inputs = this.querySelectorAll('input[required], textarea[required]');
+    let isValid = true;
+
+    // Check required inputs
+    inputs.forEach(input => {
+        if (!input.value.trim()) {
+            input.classList.add('error');
+            isValid = false;
+        } else {
+            input.classList.remove('error');
+        }
+    });
+
+    // Prevent form submission if validation fails
+    if (!isValid) {
+        event.preventDefault();
+        alert('Please fill out all required fields.');
+        return;
+    }
+
+    // Disable the button and change text only if form is valid
+    let submitButton = document.getElementById("submitBtn");
+    submitButton.disabled = true;
+    submitButton.value = "Submitted";
+});
+
+    </script>
+</body>
+</html>
+    
+
+
+
+
+
+

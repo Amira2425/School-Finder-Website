@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Find School Place in London</title>
+    <style>
+      h1 {
+        color: #4d1178;
+        font-size: 45px;
+        font-family: georgian;
+        text-align: center;
+      }
+      .button {
+        background-color: #e69ee1;
+        border: none;
+        color: white;
+        padding: 15px 35px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 16px;
+        margin: 10px;
+        cursor: pointer;
+      }
+      body {
+        background-color: hsla(120, 60%, 70%, 0.3);
+      }
+      .gallery-container {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        padding: 20px;
+      }
+      .gallery img {
+        width: 300px;
+        height: 200px;
+      }
+      .desc {
+        text-align: center;
+        margin-top: 10px;
+      }
+    </style>
+</head>
+<body>
+    <h1>Find School Place in London</h1>
+	
+	    <!-- School Search Box -->
+    <div class="search-container">
+        <form action="/search-school" method="GET">
+            <input type="text" name="school_name" placeholder="Search for a school..." required>
+            <input type="submit" value="Search">
+        </form>
+    </div>
+
+    <form action="/filter-schools" method="GET" style="text-align: center; margin-bottom: 30px;">
+        <label for="school_type">Select School Type:</label>
+        <select name="school_type" required>
+            <option value="">-- Select --</option>
+            <option value="primary">Primary School</option>
+            <option value="high">High School</option>
+            <option value="academy">Academy</option>
+        </select>
+
+        <label for="year">Select Year:</label>
+        <select name="year" required>
+            <option value="">-- Select --</option>
+            {% for i in range(1, 14) %}
+            <option value="{{ i }}">Year {{ i }}</option>
+            {% endfor %}
+        </select>
+
+        <input type="submit" value="Search Schools" class="button">
+    </form>
+
+    <a href="/application-form">
+        <button class="button">Fill Application Form</button>
+    </a>
+
+    <button class="button" onclick="location.href='/schools-map'">Show Schools Map</button>
+
+    <div class="gallery-container">
+	
+      <div class="gallery">
+        <a target="_blank" href="file:///C:/Users/kenaw/OneDrive%20-%20University%20of%20Hertfordshire/Project/School%20Places/my_flask_project/templates/primary-schools.html">
+          <img src="https://www.shutterstock.com/image-photo/primary-school-colorful-letters-260nw-1667076469.jpg" alt="Roe Green School">
+        </a>
+        <div class="desc">Primary Schools</div>
+      </div>
+	  
+	   <div class="gallery">
+        <a target="_blank" href="file:///C:/Users/kenaw/OneDrive%20-%20University%20of%20Hertfordshire/Project/School%20Places/my_flask_project/templates/high-schools.html">
+          <img src="https://townsquare.media/site/108/files/2024/04/attachment-Untitled-design-2024-04-25T140640.012.jpg?w=630&q=75" alt="Roe Green School">
+        </a>
+        <div class="desc">High Schools</div>
+      </div>
+	  
+	   <div class="gallery">
+        <a target="_blank" href="file:///C:/Users/kenaw/OneDrive%20-%20University%20of%20Hertfordshire/Project/School%20Places/my_flask_project/templates/academy-schools.html">
+          <img src="https://static.vecteezy.com/system/resources/previews/028/650/967/non_2x/modern-graduation-icon-with-door-design-logo-concept-icon-template-for-academy-or-education-vector.jpg" alt="Roe Green School">
+        </a>
+        <div class="desc">Academy Schools</div>
+      </div>
+	  
+    </div>
+</body>
+</html>

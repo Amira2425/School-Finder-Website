@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Finder</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            background: url('https://img.freepik.com/premium-photo/poster-school-supplies-with-blue-background-sign-that-says-back-school_641503-404219.jpg') no-repeat center center/cover;
+            background-attachment: fixed;
+			height: 100%;
+            
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            background-color: #444;
+            padding: 20px 50px;
+            align-items: center;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+            font-size: 15px;
+        }
+
+        .navbar a:hover {
+            text-decoration: underline;
+        }
+
+        .hero {
+            text-align: center;
+            color: white;
+            padding: 130px 20px;
+            background: rgba(0, 0, 0, 0.3); /* Adds a transparent black overlay for readability */
+        }
+
+        .hero h1 {
+            font-size: 45px;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+		
+		.header {
+            text-align: center;
+            background-color: #007BFF;
+            color: white;
+            padding: 50px 10px;
+        }
+
+        .search-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+		
+        #dynamic-map {
+            margin-top: 20px;
+            width: 40%;
+            height: 400px;
+            border-radius: 8px;
+			margin: 0 auto;
+            border: 5px solid #ddd;
+        }
+		
+		iframe {
+            border:black;
+        }
+
+        .map-icon {
+            margin: 20px 0;
+        }
+
+        .map-icon a {
+            display: inline-block;
+            background-color: #e69ee1;
+            color: white;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            line-height: 60px;
+            font-size: 24px;
+            text-decoration: none;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .map-icon a:hover {
+            background-color: #d47ec9;
+        }
+
+        .search-bar {
+            text-align: center;
+			position: relative;
+            width: 300px;
+            margin: 20px auto;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            border: 2px solid #83cbe6;
+            border-radius: 5px;
+        }
+		
+		
+        #suggestionList {
+            list-style-type: none;
+            margin: 0;
+            padding: 0;
+            background: white;
+            color: black;
+            border: 1px solid #ccc;
+            position: absolute;
+            top: 40px;
+            left: 0;
+            width: 100%;
+            max-height: 200px;
+            overflow-y: auto;
+            display: none;
+            z-index: 10;
+            box-sizing: border-box;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-radius: 5px;
+        }
+
+        #suggestionList li {
+            padding: 8px;
+            cursor: pointer;
+        }
+
+        #suggestionList li:hover {
+            background-color: #f0f0f0;
+        }
+
+        .gallery-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .gallery {
+            border: 2px solid #83cbe6;
+            width: 300px;
+            overflow: hidden;
+            border-radius: 5px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            /*display: block;*/ /* Hidden by default for filtering */
+        }
+
+        .gallery img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .desc {
+            text-align: center;
+            padding: 10px;
+            background-color: #5281c1;
+            color: white;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="left">
+            <a href="{{ url_for('home_page') }}" style="font-size: 24px;"><strong>SchoolFinder</strong></a>
+            <a href="{{ url_for('home_page') }}">HOME</a>
+            <a href="{{ url_for('schools_map') }}">MAP</a>
+            <a href="{{ url_for('primary_schools') }}">PRIMARY SCHOOLS</a>
+            <a href="{{ url_for('high_schools') }}">HIGH SCHOOLS</a>
+            <a href="{{ url_for('academy_schools') }}">ACADEMY SCHOOLS</a>
+            <a href="{{ url_for('application_form_page') }}" target="_blank">APPLICATION FORM</a>
+			<a href="{{ url_for('admin_login') }}">ALL FEEDBACK</a>
+            <a href="{{ url_for('contact_us') }}">CONTACT US</a>
+
+        </div>
+        <div class="right">
+            <a href="{{ url_for('login') }}" target="_blank" onclick="openLogin(); return false;">LOGIN</a>
+        </div>
+        
+    </div>
+	
+	
+
+    <div class="hero">
+        <h1>Safeguard your child's future<br>with an informed school choice</h1>
+        <p>✔ The most popular and trusted London school guide<br>✔ Accurate and insightful data to prevent missed opportunities</p>
+
+    <div class="search-container">
+        <label for="school-search">Search for a School:</label>
+        <input type="text" id="school-search" placeholder="Enter school name" />
+        <button onclick="updateMap()">Find on Map</button>
+    </div>
+
+    <!-- Google Maps Embed Section -->
+    <div class="map">
+    
+       <iframe id="google-map" 
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2436.301568055237!2d-0.12775878442032812!3d51.50336397963537!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x48761b3333dce3f3%3A0x8a5b2e7de8bca2a3!2s10%20Downing%20Street!5e0!3m2!1sen!2suk!4v1674384100000!5m2!1sen!2suk" 
+        allowfullscreen="" 
+        loading="lazy" 
+        referrerpolicy="no-referrer-when-downgrade">
+      </iframe>
+    </div>
+	
+	
+		
+        <div class="search-bar">
+            <input type="text" id="searchInput" onkeyup="filterSchools()" placeholder="Search for a school name or location...">
+            <ul id="suggestionList"></ul>
+        </div>
+
+
+    </div>
+
+    <div class="gallery-container" id="schoolGallery">
+        <div class="gallery">
+            <a href="https://www.duncombeprimary.co.uk" target="_blank"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT4Klegx1KeNjqdFp_r8xP6jCrEXD3_mrg0pNaeQ9BJoKKIXIqP2V6fN4ZpHE84rqkCc3Y&usqp=CAU" alt="Duncombe Primary"></a>
+            <div class="desc">Duncombe Primary School</div>
+        </div>
+
+        <div class="gallery">
+            <a href="https://www.marlboroughprimaryschool.co.uk" target="_blank"><img src="https://www.marlboroughprimary.school/i/Head-1.jpg" alt="Marlborough Primary"></a>
+            <div class="desc">Marlborough Primary School</div>
+        </div>
+
+        <div class="gallery">
+            <a href="{{ url_for('school_info') }}"  target="_blank"><img src="https://www.headstogether.org.uk/wp-content/uploads/2018/01/59A3539-e1516798947442.jpg" alt="Roe Green"></a>
+            <div class="desc">Roe Green Junior School</div>
+        </div>
+		
+		<div class="gallery">
+            <a href="https://st-bernadettes.co.uk/harrow/primary/st-bernadettes" target="_blank"><img src="https://www.st-bernadettes.stockport.sch.uk/themes/stbernadettes/img/main-content-image.jpg" alt="Roe Green"></a>
+            <div class="desc">St. Bernadette’s Primary School</div>
+        </div>
+
+        <div class="gallery">
+            <a href="https://www.stpaulsprimaryschool.org.uk" target="_blank"><img src="https://www.st-pauls.enfield.sch.uk/_site/data/files/images/slideshow/16/2BE11A815402949AE889314A9A7BF70C.jpg" alt="St. Paul's Primary"></a>
+            <div class="desc">St. Paul's Primary School</div>
+        </div>
+
+        <div class="gallery">
+            <a href="https://eversley.enfield.sch.uk/" target="_blank"><img src="https://parikiaki-cdn-1.s3.eu-west-2.amazonaws.com/wp-content/uploads/20191107130820/The-Daily-Mile_Eversley-Prim-Sch_033.jpg" alt="Eversley Primary"></a>
+            <div class="desc">Eversley Primary School</div>
+        </div>
+
+        <div class="gallery">
+            <a href="https://www.ashburnhamcommunityschool.org.uk" target="_blank"><img src="https://pbs.twimg.com/media/EpXXxHMXEAA3V_H.jpg" alt="Ashburnham"></a>
+            <div class="desc">Ashburnham Community School</div>
+        </div>
+
+        <div class="gallery">
+            <a href="https://www.colville.rbkc.sch.uk/" target="_blank"><img src="https://i2-prod.mylondon.news/incoming/article17913884.ece/ALTERNATES/s1200d/0_SS4jpg.jpg" alt="Colville Primary"></a>
+            <div class="desc">Colville Primary School</div>
+        </div>
+
+        <div class="gallery">
+            <a href="https://www.johnkeble.com/" target="_blank"><img src="https://www.johnkeble.com/_site/data/files/images/slideshow/7D2D12919A1552F660AB3AF76EB3877D.jpg" alt="John Keble"></a>
+            <div class="desc">John Keble Primary School</div>
+        </div>
+
+        <div class="gallery">
+            <a href="https://arkatwoodprimary.org/" target="_blank"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQZ2-vXXyLs6E58ZLl7nqoEAWCyh9Q5_N60PQ&s" alt="Ark Atwood"></a>
+            <div class="desc">Ark Atwood Primary Academy</div>
+        </div>
+
+        <div class="gallery">
+            <a href="https://queensparkschool.co.uk/" target="_blank"><img src="https://spaces.schoolspider.co.uk/uploads/176/homepage/2358245_homepage_large.jpg" alt="Queen's Park"></a>
+            <div class="desc">Queen's Park Primary School</div>
+        </div>
+
+        <div class="gallery">
+            <a href="https://www.floreatwandsworth.org.uk/" target="_blank"><img src="https://www.floreatwandsworth.org.uk/MainFolder/content-banner/Wandsworth-10.jpeg" alt="Floreat Primary"></a>
+            <div class="desc">Floreat Wandsworth Primary School</div>
+        </div>
+		
+	   <div class="gallery">
+            <a href="https://www.kingsburyhigh.org.uk/" target="_blank">
+                <img src="https://kingsburyhigh.wordpress.com/wp-content/uploads/2021/05/yr9_graduation_060521_p-1590.jpg?w=1024" alt="Kingsbury High">
+            </a>
+            <div class="desc">Kingsbury High School</div>
+        </div>
+
+        <div class="gallery">
+            <a href="{{ url_for('school_info2') }}"  target="_blank">
+                <img src="https://claremont-high.org.uk/i/photos/Gallery/Home/010.jpg" alt="Claremont High">
+            </a>
+            <div class="desc">Claremont High School</div>
+        </div>
+
+        <div class="gallery">
+            <a href="https://www.camdengirls.camden.sch.uk/" target="_blank">
+                <img src="https://www.camdengirls.camden.sch.uk/_site/data/files/images/braspudic/6F384FA46755F7C9298702C89A6EB470.jpg" alt="Camden High">
+            </a>
+            <div class="desc">Camden High School</div>
+        </div>
+
+        <div class="gallery">
+		
+            <a href="https://www.hampsteadschool.org.uk/" target="_blank">
+                <img src="https://www.hampsteadschool.org.uk/_site/data/files/images/slideshow/1/93EA6C63DCAB4241B44888CAC41F8325.jpg" alt="Hampstead High">
+            </a>
+            <div class="desc">Hampstead High School</div>
+        </div>
+
+        <div class="gallery">
+            <a href="https://www.brentford.hounslow.sch.uk/" target="_blank">
+                <img src="https://www.brentford.hounslow.sch.uk/_site/data/files/images/slideshow/51/C0807CE276573363E62CDF06B83E51A3.jpg" alt="Brentford High">
+            </a>
+            <div class="desc">Brentford High School</div>
+        </div>
+
+        <div class="gallery">
+            <a href="https://www.westminsteracademy.org.uk/" target="_blank">
+                <img src="https://www.westminsteracademy.net/files/images/img_1690smiles.jpg" alt="Westminster High">
+            </a>
+            <div class="desc">Westminster Academy</div>
+        </div>
+
+        <div  class="gallery">
+            <a href="https://www.charterhouse.org.uk/" target="_blank">
+              <img src="https://cdn.prod.website-files.com/621600eeca9f8b35617a43b9/621600eeca9f8b19007a45b0_Charterhouse.jpg" alt="Charterhouse School">
+               </a>
+         <div class="desc">Charterhouse School</div>
+        </div>
+
+        <div class="gallery">
+            <a href="https://www.oaklands.towerhamlets.sch.uk/" target="_blank">
+                <img src="https://www.oaklands.towerhamlets.sch.uk/i/NewAmbassadors22DSC_0065.jpg" alt="Oaklands School">
+            </a>
+            <div class="desc">Oaklands School</div>
+        </div>
+
+        <div class="gallery">
+            <a href="https://www.mulberryschoolforgirls.org/" target="_blank">
+                <img src="https://www.mulberryschoolforgirls.org/wp-content/uploads/2021/05/A86A2634.jpg" alt="Mulberry School">
+            </a>
+            <div class="desc">Mulberry School for Girls</div>
+        </div>
+
+        <div class="gallery">
+            <a href="https://stmarylebone.school/" target="_blank">
+                <img src="https://stmarylebone.school/wp-content/uploads/2021/07/dance1.jpg" alt="St Marylebone">
+            </a>
+            <div class="desc">St Marylebone School</div>
+        </div>
+
+		<div class="gallery">
+    <a href="https://www.harrowschool.org.uk/" target="_blank">
+        <img src="https://www.harrowappi.jp/wp-content/uploads/2020/08/Senior-forms.jpg" alt="Harrow School">
+    </a>
+    <div class="desc">Harrow School</div>
+     </div>
+
+        <div class="gallery">
+            <a href="https://www.baconscollege.co.uk/" target="_blank">
+                <img src="https://www.baconscollege.co.uk/Portals/0/adam/Swiper2/a3Jahh-kbESBDSnFeKQmjA/Image/Ofsted%20home%20page%20icon%20music.jpg?w=1400&h=865&quality=75&mode=crop&scale=both" alt="Bacons College">
+            </a>
+            <div class="desc">Bacons College</div>
+        </div>
+   
+	  <div class="gallery">
+            <a href="https://arkelvinacademy.org/" target="_blank">
+                <img src="https://pbs.twimg.com/media/DOGxDnFW4AE6fe0.jpg:large" alt="Ark Elvin Academy">
+            </a>
+            <div class="desc">Ark Elvin Academy</div>
+        </div>
+
+        <div class="gallery">
+            <a href="https://ealingfields.org.uk/" target="_blank">
+                <img src="https://www.tes.com/jobs/_next/image?url=https%3A%2F%2Fl.imgt.es%2Femployer-assets%2Femployers%2F1072578%2Fphotos%2FEalingFields-8342.jpg%3Fprofile%3Dh-320&w=1080&q=75" alt="Ealing Fields Academy">
+            </a>
+            <div class="desc">Ealing Fields Academy</div>
+        </div>
+
+        <div class="gallery">
+            <a href="https://burlingtondanes.org/" target="_blank">
+                <img src="https://www.tes.com/jobs/_next/image?url=https%3A%2F%2Fl.imgt.es%2Femployer-assets%2Femployers%2F1004986%2Fphotos%2F_ASC3167.jpg%3Fprofile%3Dh-320&w=1080&q=75" alt="Burlington Danes Academy">
+            </a>
+            <div class="desc">Burlington Danes Academy</div>
+        </div>
+
+        <div class="gallery">
+            <a href="https://www.harriswestminstersixthform.org.uk/" target="_blank">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS416pNFkk8GBoGoXxmqMJM8_nrbLliWZg8hU2NwRj8-18Bk78suUpUYNG6AhWds1NwCq8&usqp=CAU" alt="Harris Westminster Sixth Form">
+            </a>
+            <div class="desc">Harris Westminster Sixth Form</div>
+        </div>
+
+        <div class="gallery">
+            <a href="https://www.oasisacademyhadley.org/" target="_blank">
+                <img src="https://www.oasisacademyhadley.org/uploaded/Hadley/Images/page-headers/Vision-and-Values.jpg" alt="Oasis Academy Hadley">
+            </a>
+            <div class="desc">Oasis Academy Hadley</div>
+        </div>
+
+        <div class="gallery">
+            <a href="https://www.oasisacademyenfield.org/" target="_blank">
+                <img src="https://www.oasisacademyenfield.org/uploaded/Enfield/Academy_Life/Uniform/24-09-12.OA_Enfield.1403.jpg" alt="Oasis Academy Enfield">
+            </a>
+            <div class="desc">Oasis Academy Enfield</div>
+        </div>
+
+        <div class="gallery">
+            <a href="https://www.oasisacademysouthbank.org/" target="_blank">
+                <img src="https://www.oasisacademysouthbank.org/uploaded/South_Bank/Photographs_for_Pages/Sixth_Form_Apply.png" alt="Oasis Academy South Bank">
+            </a>
+            <div class="desc">Oasis Academy South Bank</div>
+        </div>
+
+        <div class="gallery">
+            <a href="https://www.thealegreen.w-berks.sch.uk/" target="_blank">
+                <img src="https://www.thealegreen.w-berks.sch.uk/wp-content/uploads/2024/07/Approved-image-3-for-website-etc-1080x675.jpg" alt="Theale Green Academy">
+            </a>
+            <div class="desc">Theale Green Academy</div>
+        </div>
+
+        <div class="gallery">
+            <a href="https://www.greigcityacademy.co.uk/" target="_blank">
+                <img src="https://greigcityacademy.s3.amazonaws.com/uploads/asset_image/2_1480_e.jpg" alt="Greig City Academy">
+            </a>
+            <div class="desc">Greig City Academy</div>
+        </div>
+
+        <div class="gallery">
+            <a href="https://www.chobhamacademy.org.uk/" target="_blank">
+                <img src="https://www.bywaters.co.uk/wp-content/uploads/2020/02/Chobham-School-Visit.jpeg" alt="Chobham Academy">
+            </a>
+            <div class="desc">Chobham Academy</div>
+        </div>
+
+        <div class="gallery">
+            <a href="https://www.harrispeckham.org.uk/" target="_blank">
+                <img src="https://assets.isu.pub/document-structure/230912211035-d15e4e6013dcf9a87c01179ad3424798/v1/ae012268029969d11261914b40028150.jpeg" alt="Harris Academy Peckham">
+            </a>
+            <div class="desc">Harris Academy Peckham</div>
+        </div>
+
+        <div class="gallery">
+            <a href="https://www.harristottenham.org.uk/" target="_blank">
+                <img src="https://harris-careers.s3.amazonaws.com/uploads/himage/2_66_h.jpg?t=1591716958" alt="Harris Academy Tottenham">
+            </a>
+            <div class="desc">Harris Academy Tottenham</div>
+        </div> 
+     
+    </div>
+
+<script>
+ const map = L.map('map').setView([51.509865, -0.118092], 10); // Center map on London
+
+        // Add OpenStreetMap tiles
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+        }).addTo(map);
+
+        // Array to store school markers
+        const schoolMarkers = [];
+
+        // Fetch all schools from the backend and display them on the map
+        fetch('/schools-data')
+            .then(response => response.json())
+            .then(data => {
+                const schools = data.schools;
+
+                schools.forEach(school => {
+                    // Add a marker for each school
+                    const marker = L.marker([school.latitude, school.longitude])
+                        .addTo(map)
+                        .bindPopup(`<strong>${school.name}</strong><br>Borough: ${school.borough}`);
+
+                    // Store the marker and school data
+                    schoolMarkers.push({
+                        marker,
+                        school,
+                    });
+                });
+            })
+            .catch(error => console.error('Error fetching school data:', error));
+
+        // Search for a school and center the map on its location
+        function searchSchool() {
+            const schoolName = document.getElementById('school-search').value.trim().toLowerCase();
+
+            // Find the school in the list
+            const foundSchool = schoolMarkers.find(({ school }) =>
+                school.name.toLowerCase() === schoolName
+            );
+
+            if (foundSchool) {
+                const { marker, school } = foundSchool;
+                map.setView([school.latitude, school.longitude], 15); // Zoom in on the school
+                marker.openPopup(); // Show the popup for the school
+            } else {
+                alert('School not found.');
+            }
+        }
+		    // Sort gallery items alphabetically by the school name in the description
+    function sortGallery() {
+        const galleryContainer = document.getElementById('schoolGallery');
+        const galleries = Array.from(galleryContainer.getElementsByClassName('gallery'));
+
+        // Sort the array of gallery items
+        galleries.sort((a, b) => {
+            const nameA = a.querySelector('.desc').textContent.toUpperCase();
+            const nameB = b.querySelector('.desc').textContent.toUpperCase();
+            return nameA.localeCompare(nameB);
+        });
+
+        // Reattach the sorted gallery items to the container
+        galleries.forEach((gallery) => galleryContainer.appendChild(gallery));
+    }
+
+    // Call the sort function on page load
+    window.onload = sortGallery;
+	
+ function filterSchools() {
+    const input = document.getElementById('searchInput').value.toUpperCase();
+    const galleryContainer = document.getElementById('schoolGallery');
+    const galleries = galleryContainer.getElementsByClassName('gallery');
+    const suggestionList = document.getElementById('suggestionList');
+
+    // Clear previous suggestions
+    suggestionList.innerHTML = '';
+    suggestionList.style.display = 'none';
+
+    // Array to hold matching school names
+    const matches = [];
+
+    // Loop through gallery items
+    for (let i = 0; i < galleries.length; i++) {
+        const desc = galleries[i].getElementsByClassName('desc')[0].textContent || '';
+        if (desc.toUpperCase().includes(input)) {
+            galleries[i].style.display = 'block';
+            matches.push(desc);
+        } else {
+            galleries[i].style.display = 'none';
+        }
+    }
+
+    // Display suggestions
+    if (input.length > 0 && matches.length > 0) {
+        matches.forEach((match) => {
+            const listItem = document.createElement('li');
+            listItem.textContent = match;
+
+            // Add click event to select school
+            listItem.onclick = () => {
+                document.getElementById('searchInput').value = match;
+                suggestionList.innerHTML = '';
+                filterSchools(); // Re-run the filter
+            };
+
+            suggestionList.appendChild(listItem);
+        });
+        suggestionList.style.display = 'block';
+    }
+}
+
+function searchSchools() {
+    const input = document.getElementById('searchInput').value;
+    if (input.trim() === "") {
+        alert("Please enter a school name or location.");
+        return;
+    }
+    filterSchools(); // Call the filter function
+    const galleryContainer = document.getElementById('schoolGallery');
+    galleryContainer.scrollIntoView({ behavior: 'smooth' });
+}
+
+function updateMap() {
+        const schoolName = document.getElementById('school-search').value.trim().toLowerCase();
+        const mapFrame = document.getElementById('google-map');
+
+        // School locations mapped to Google Maps Embed URLs
+        const schoolLocations = {
+            "duncombe primary school": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2437.1234!2d-0.1105!3d51.5301!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x48761b1e1234!2sDuncombe+Primary+School!5e0!3m2!1sen!2suk!4v1674384100000",
+            "marlborough primary school": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2437.9876!2d-0.1600!3d51.4920!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x48761c1234!2sMarlborough+Primary+School!5e0!3m2!1sen!2suk!4v1674384100000",
+            "roe green junior school": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2438.5432!2d-0.2694!3d51.5706!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x48761d5678!2sRoe+Green+Junior+School!5e0!3m2!1sen!2suk!4v1674384100000",
+            "st. bernadette’s primary school": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2439.1234!2d-0.3005!3d51.5489!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x48761e7890!2sSt+Bernadette%E2%80%99s+Primary+School!5e0!3m2!1sen!2suk!4v1674384100000",
+            "st. paul's primary school": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2439.9876!2d-0.3200!3d51.5080!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x48761f5678!2sSt+Paul%27s+Primary+School!5e0!3m2!1sen!2suk!4v1674384100000",
+            "eversley primary school": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2440.7654!2d-0.3505!3d51.5356!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x487620abcd!2sEversley+Primary+School!5e0!3m2!1sen!2suk!4v1674384100000"
+        };
+
+        if (schoolLocations.hasOwnProperty(schoolName)) {
+            mapFrame.src = schoolLocations[schoolName];
+        } else {
+            alert("School not found. Please enter a valid school name.");
+        }
+    }
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nearby Schools</title>
+</head>
+<body>
+    <h1>Schools Nearby</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>School Name</th>
+                <th>Distance (miles)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for school in schools %}
+            <tr>
+                <td>{{ school[1] }}</td>
+                <td>{{ school[2] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>
